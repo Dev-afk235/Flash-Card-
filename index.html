@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Flash Card Wall" />
+  <title>Flash Card Wall Studio</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Noto Sans Devanagari', sans-serif;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 6%, rgba(125, 211, 252, 0.34), transparent 44%),
+        radial-gradient(circle at 86% 16%, rgba(59, 130, 246, 0.28), transparent 46%),
+        radial-gradient(circle at top, #172554, #0f172a 62%, #020617);
+      color: #f0f9ff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+    .sf-icon {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .glass-raised {
+      position: relative;
+      background:
+        radial-gradient(120% 90% at 12% 0%, rgba(224, 242, 254, 0.32), rgba(56, 189, 248, 0.13) 42%, rgba(15, 23, 42, 0.78) 100%);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      box-shadow:
+        0 28px 64px rgba(2, 6, 23, 0.68),
+        0 8px 20px rgba(14, 165, 233, 0.18),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.44),
+        inset 0 -1px 0 rgba(125, 211, 252, 0.2);
+    }
+    .glass-raised::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      corner-shape: inherit;
+      pointer-events: none;
+      background:
+        radial-gradient(220px 130px at 0% 0%, rgba(255, 255, 255, 0.3), rgba(186, 230, 253, 0.08) 52%, transparent 75%);
+      z-index: 1;
+    }
+    .glass-raised > * { position: relative; z-index: 2; }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      padding: 24px 20px;
+      border-radius: 30px;
+      corner-shape: squircle;
+      border: 1px solid rgba(186, 230, 253, 0.4);
+      z-index: 10;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, rgba(186, 230, 253, 0.24), rgba(56, 189, 248, 0.14));
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      color: #e0f2fe;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 27px;
+      line-height: 1.2;
+      margin-bottom: 6px;
+      color: #f8fafc;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: #bae6fd;
+      opacity: 0.9;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .music-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: radial-gradient(170px 60px at 8% 0%, rgba(224, 242, 254, 0.26), rgba(15, 23, 42, 0.72) 90%);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(186, 230, 253, 0.46);
+      border-radius: 18px;
+      corner-shape: squircle;
+      padding: 10px 13px;
+      margin: 0 0 14px;
+      gap: 10px;
+      box-shadow: 0 10px 24px rgba(2, 6, 23, 0.34), inset 0 1.5px 0 rgba(255, 255, 255, 0.38);
+    }
+    .music-info { text-align: left; }
+    .music-title { font-size: 12px; font-weight: 600; color: #e0f2fe; }
+    .music-btn {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #fff;
+      border: 1px solid rgba(224, 242, 254, 0.58);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 10px 8px;
+      border-radius: 16px;
+      corner-shape: squircle;
+      border: 1px solid rgba(186, 230, 253, 0.3);
+      background: radial-gradient(90px 45px at 15% 0%, rgba(224, 242, 254, 0.18), rgba(30, 64, 175, 0.22) 85%);
+      color: #bae6fd;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .tab-btn.active {
+      background: radial-gradient(110px 55px at 12% 0%, rgba(255, 255, 255, 0.34), rgba(37, 99, 235, 0.46) 85%);
+      border-color: rgba(224, 242, 254, 0.88);
+      color: #ffffff;
+      box-shadow: 0 10px 22px rgba(2, 132, 199, 0.3), inset 0 1.5px 0 rgba(255, 255, 255, 0.48);
+    }
+
+    .form-group { margin-bottom: 12px; }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #dbeafe;
+      margin-bottom: 6px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 15px;
+      corner-shape: squircle;
+      border: 1px solid rgba(186, 230, 253, 0.32);
+      background: radial-gradient(140px 60px at 8% 0%, rgba(224, 242, 254, 0.18), rgba(15, 23, 42, 0.72) 85%);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, textarea:focus {
+      border-color: rgba(224, 242, 254, 0.85);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.24);
+    }
+    textarea { resize: vertical; min-height: 76px; max-height: 150px; line-height: 1.5; }
+
+    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .btn {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 16px;
+      corner-shape: squircle;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: radial-gradient(150px 55px at 14% 0%, rgba(255, 255, 255, 0.36), rgba(56, 189, 248, 0.88) 45%, rgba(37, 99, 235, 0.94) 100%);
+      border: 1px solid rgba(224, 242, 254, 0.68);
+      color: #fff;
+      box-shadow: 0 14px 28px rgba(37, 99, 235, 0.36), inset 0 1.5px 0 rgba(255, 255, 255, 0.48);
+    }
+    .btn-secondary {
+      background: radial-gradient(110px 45px at 15% 0%, rgba(224, 242, 254, 0.22), rgba(56, 189, 248, 0.14) 90%);
+      color: #e0f2fe;
+      border: 1px solid rgba(186, 230, 253, 0.36);
+    }
+    .btn-ok {
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.92), rgba(21, 128, 61, 0.96));
+      border: 1px solid rgba(187, 247, 208, 0.52);
+      color: #fff;
+    }
+    .btn-warn {
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.92), rgba(180, 83, 9, 0.96));
+      border: 1px solid rgba(254, 240, 138, 0.52);
+      color: #fff;
+    }
+
+    .card-list { display: flex; flex-direction: column; gap: 9px; margin-top: 14px; }
+    .card-item {
+      padding: 13px 14px;
+      border-radius: 18px;
+      corner-shape: squircle;
+      border: 1px solid rgba(186, 230, 253, 0.32);
+      background: radial-gradient(160px 60px at 10% 0%, rgba(224, 242, 254, 0.16), rgba(15, 23, 42, 0.68) 90%);
+    }
+    .card-q { font-size: 14px; font-weight: 700; color: #f8fafc; margin-bottom: 4px; word-break: break-word; }
+    .card-a { font-size: 13px; color: #bae6fd; line-height: 1.45; word-break: break-word; }
+    .card-n { font-size: 11.5px; color: #93c5fd; margin-top: 5px; word-break: break-word; }
+    .card-actions { display: flex; gap: 7px; margin-top: 9px; }
+    .mini-btn {
+      padding: 6px 11px;
+      border-radius: 11px;
+      corner-shape: squircle;
+      border: 1px solid rgba(186, 230, 253, 0.35);
+      background: rgba(15, 23, 42, 0.65);
+      color: #e0f2fe;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quiz-card {
+      padding: 20px 16px;
+      border-radius: 24px;
+      corner-shape: squircle;
+      border: 1px solid rgba(224, 242, 254, 0.52);
+      background: radial-gradient(220px 100px at 12% 0%, rgba(255, 255, 255, 0.24), rgba(56, 189, 248, 0.15) 55%, rgba(15, 23, 42, 0.72) 100%);
+      text-align: center;
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.42);
+    }
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(56, 189, 248, 0.22);
+      border: 1px solid rgba(186, 230, 253, 0.52);
+      color: #e0f2fe;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .quiz-q { font-size: 19px; font-weight: 700; color: #fff; line-height: 1.4; margin-bottom: 14px; word-break: break-word; }
+    .quiz-a {
+      padding: 13px;
+      border-radius: 16px;
+      corner-shape: squircle;
+      background: rgba(2, 6, 23, 0.48);
+      border: 1px solid rgba(186, 230, 253, 0.38);
+      color: #e0f2fe;
+      font-size: 14.5px;
+      line-height: 1.55;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+    .quiz-n { font-size: 12px; color: #93c5fd; margin-bottom: 14px; word-break: break-word; }
+
+    .github-star-wrap { margin-top: 14px; display: flex; justify-content: center; }
+    .github-star-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e0f2fe;
+      text-decoration: none;
+      background: radial-gradient(120px 40px at 15% 0%, rgba(255, 255, 255, 0.24), rgba(30, 64, 175, 0.28) 90%);
+      border: 1px solid rgba(186, 230, 253, 0.45);
+    }
+    .github-star-link svg { color: #fde047; fill: #fde047; }
+
+    .note {
+      font-size: 11px;
+      color: #93c5fd;
+      margin-top: 12px;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #e0f2fe;
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; }
+
+    .install-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 300;
+    }
+    .install-modal {
+      width: 100%;
+      max-width: 370px;
+      padding: 24px 20px;
+      border-radius: 28px;
+      corner-shape: squircle;
+      border: 1px solid rgba(224, 242, 254, 0.52);
+      text-align: center;
+    }
+    .install-logo-box {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 14px;
+      border-radius: 24px;
+      corner-shape: squircle;
+      border: 1px solid rgba(224, 242, 254, 0.62);
+      background: radial-gradient(circle at 25% 15%, rgba(255, 255, 255, 0.34), rgba(56, 189, 248, 0.25) 55%, rgba(15, 23, 42, 0.85) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      gap: 4px;
+    }
+    .install-logo-img { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; }
+    .install-logo-text { font-size: 9px; font-weight: 700; color: #e0f2fe; line-height: 1.15; text-transform: uppercase; }
+    .install-title { font-size: 19px; font-weight: 700; color: #f8fafc; margin-bottom: 6px; }
+    .install-desc { font-size: 12.5px; color: #bae6fd; line-height: 1.5; margin-bottom: 16px; }
+    .install-actions { display: grid; grid-template-columns: 1fr 1.2fr; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div id="installBackdrop" class="install-backdrop hidden" onclick="onInstallBackdropClick(event)">
+    <div class="install-modal glass-raised" onclick="event.stopPropagation()">
+      <div class="install-logo-box" aria-label="Flash Card Wall">
+        <img class="install-logo-img" src="./icon.png" alt="Flash Card Wall logo" onerror="this.style.display='none'" />
+        <div class="install-logo-text">Flash Card Wall</div>
+      </div>
+      <div class="install-title">Install App</div>
+      <p class="install-desc" id="installDesc">
+        Install this app from your browser to use it offline anytime with ambient music.
+      </p>
+      <div class="install-actions">
+        <button type="button" class="btn btn-secondary" onclick="dismissInstallPopup(true)">Cancel</button>
+        <button type="button" class="btn btn-primary" id="installConfirmBtn" onclick="triggerInstallApp()">Install</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container glass-raised" id="mainContainer">
+    <div class="badge">
+      <svg class="sf-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Offline Ready • Local Only
+    </div>
+
+    <h1>Flash Card Wall</h1>
+    <p class="subtitle">Create cards & notes, practice with Fisher-Yates shuffle quiz, and revise offline with ambient music.</p>
+
+    <div class="music-bar" id="sharedMusicBar">
+      <div class="music-info">
+        <div class="music-title" id="musicTitle">Study Focus Melody</div>
+      </div>
+      <button type="button" class="music-btn" id="musicToggleBtn" onclick="toggleMusic()">
+        <svg class="sf-icon" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        Play
+      </button>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabCreate" onclick="switchTab('create')">Cards & Notes</button>
+      <button type="button" class="tab-btn" id="tabQuiz" onclick="switchTab('quiz')">Shuffle Quiz</button>
+    </div>
+
+    <div id="viewCreate">
+      <div class="form-group">
+        <label for="deckTitle">Deck Title (max 60 chars)</label>
+        <input id="deckTitle" type="text" maxlength="60" placeholder="e.g., Class 6 Science or GK" />
+      </div>
+      <div class="form-group">
+        <label for="qInput">Question (max 220 chars)</label>
+        <input id="qInput" type="text" maxlength="220" placeholder="Enter question" />
+      </div>
+      <div class="form-group">
+        <label for="aInput">Answer (max 400 chars)</label>
+        <textarea id="aInput" maxlength="400" placeholder="Enter answer"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="nInput">Study Note (optional • max 200 chars)</label>
+        <input id="nInput" type="text" maxlength="200" placeholder="Add a hint or note" />
+      </div>
+      <div class="action-row">
+        <button type="button" class="btn btn-primary" id="saveCardBtn" onclick="addOrUpdateCard()">Add Card</button>
+        <button type="button" class="btn btn-secondary" id="cancelEditBtn" onclick="cancelEdit()" style="display:none;">Cancel</button>
+      </div>
+      <div class="card-list" id="cardList"></div>
+    </div>
+
+    <div id="viewQuiz" class="hidden">
+      <div class="quiz-card">
+        <div class="score-pill" id="quizMeta">0 / 0 • Score: 0</div>
+        <div class="quiz-q" id="quizQ">Add at least one card to start.</div>
+        <div class="quiz-a hidden" id="quizA"></div>
+        <div class="quiz-n hidden" id="quizN"></div>
+        <button type="button" class="btn btn-primary" id="revealBtn" onclick="revealAnswer()">Show Answer</button>
+        <div class="action-row hidden" id="gradeRow">
+          <button type="button" class="btn btn-ok" onclick="gradeCard(true)">Got it</button>
+          <button type="button" class="btn btn-warn" onclick="gradeCard(false)">Review again</button>
+        </div>
+        <div style="margin-top:10px;">
+          <button type="button" class="btn btn-secondary" onclick="startShuffleQuiz()">Reshuffle Deck</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="github-star-wrap">
+      <a class="github-star-link" href="https://github.com/Dev-afk235/Flash-Card-" target="_blank" rel="noopener noreferrer">
+        <svg class="sf-icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Give us star on GitHub
+      </a>
+    </div>
+
+    <p class="note">
+      AI-generated code (no manual coding/review by uploader). Stored locally in your browser (localStorage).<br>
+      Legal Disclaimer: Provided "as is" without warranty; use at your own risk. Uploader/AI are not liable for misuse or data loss.
+    </p>
+  </div>
+
+  <script>
+    const GITHUB_REPO_URL = "https://github.com/Dev-afk235/Flash-Card-";
+    const STORAGE_KEY = "gk_dev_flashcard_wall_v1";
+    const INSTALL_POPUP_SHOWN_KEY = "gk_dev_flashcard_install_popup_shown_v1";
+    const MAX_TITLE_LEN = 60;
+    const MAX_Q_LEN = 220;
+    const MAX_A_LEN = 400;
+    const MAX_N_LEN = 200;
+
+    let state = { title: "My Revision Deck", cards: [] };
+    let editIndex = -1;
+    let quizQueue = [];
+    let quizScore = 0;
+    let quizTotal = 0;
+
+    let deferredInstallPrompt = null;
+    let lastBackPressTime = 0;
+    let guardStatePushed = false;
+    let ignoringPopstate = false;
+
+    function isIOSDevice() {
+      return /iphone|ipad|ipod/i.test(navigator.userAgent);
+    }
+
+    function isStandaloneApp() {
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    }
+
+    function hasShownInstallPopupOnce() {
+      try { return localStorage.getItem(INSTALL_POPUP_SHOWN_KEY) === "1"; } catch { return false; }
+    }
+
+    function markInstallPopupShown() {
+      try { localStorage.setItem(INSTALL_POPUP_SHOWN_KEY, "1"); } catch {}
+    }
+
+    async function isAlreadyInstalled() {
+      if (isStandaloneApp()) return true;
+      if (typeof navigator.getInstalledRelatedApps === "function") {
+        try {
+          const apps = await navigator.getInstalledRelatedApps();
+          if (Array.isArray(apps) && apps.length > 0) return true;
+        } catch {}
+      }
+      return false;
+    }
+
+    function openInstallPopupOnce() {
+      if (isStandaloneApp() || hasShownInstallPopupOnce()) return;
+      markInstallPopupShown();
+
+      const backdrop = document.getElementById("installBackdrop");
+      const desc = document.getElementById("installDesc");
+      const btn = document.getElementById("installConfirmBtn");
+
+      if (deferredInstallPrompt) {
+        desc.textContent = "Tap Install to add Flash Card Wall for offline revision.";
+        btn.textContent = "Install";
+      } else if (isIOSDevice()) {
+        desc.textContent = "On iPhone/iPad: tap Share (↑) → Add to Home Screen.";
+        btn.textContent = "Got it";
+      } else {
+        desc.textContent = "Open browser menu (⋮) → Install app / Add to Home Screen.";
+        btn.textContent = "Got it";
+      }
+      backdrop.classList.remove("hidden");
+    }
+
+    function dismissInstallPopup(startSongOnDismiss = true) {
+      document.getElementById("installBackdrop").classList.add("hidden");
+      if (startSongOnDismiss && !userPausedMusic && !isPlaying) {
+        startAmbientMusic(true);
+      }
+    }
+
+    function onInstallBackdropClick(event) {
+      if (event.target === event.currentTarget) dismissInstallPopup(true);
+    }
+
+    async function triggerInstallApp() {
+      if (!deferredInstallPrompt) {
+        dismissInstallPopup(true);
+        showToast(isIOSDevice() ? "Share (↑) → Add to Home Screen" : "Menu (⋮) → Install app");
+        return;
+      }
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      dismissInstallPopup(false);
+      promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice && choice.outcome === "accepted") {
+        showToast("App installed for offline use");
+      }
+      if (!userPausedMusic && !isPlaying) startAmbientMusic(true);
+    }
+
+    window.addEventListener("beforeinstallprompt", async (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (await isAlreadyInstalled()) return;
+      openInstallPopupOnce();
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      markInstallPopupShown();
+      dismissInstallPopup(false);
+      showToast("Installed");
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2300);
+    }
+
+    // Endless Ambient Music Loop (Pause to break out of loop)
+    let audioCtx = null;
+    let isPlaying = false;
+    let userPausedMusic = false;
+    let firstTapStarted = false;
+    let noteTimer = null;
+    let stepIndex = 0;
+    const SCALE = [220.00, 261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33];
+
+    function setMusicButtonUI(playing) {
+      const btn = document.getElementById("musicToggleBtn");
+      btn.innerHTML = playing
+        ? `<svg class="sf-icon" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>Pause`
+        : `<svg class="sf-icon" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>Play`;
+    }
+
+    function playNote(freq, duration, volume) {
+      if (!audioCtx || !isPlaying) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.05);
+    }
+
+    function startAmbientMusic(isAuto = false) {
+      if (isAuto && userPausedMusic) return;
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      if (isPlaying) return;
+
+      userPausedMusic = false;
+      firstTapStarted = true;
+      isPlaying = true;
+      setMusicButtonUI(true);
+
+      noteTimer = setInterval(() => {
+        if (!isPlaying) return;
+        const idx = (stepIndex * 3 + Math.floor(stepIndex / 8)) % SCALE.length;
+        playNote(SCALE[idx], 0.9, 0.07);
+        stepIndex++;
+      }, 620);
+    }
+
+    function stopAmbientMusic(keepPauseFlag = false) {
+      isPlaying = false;
+      clearInterval(noteTimer);
+      setMusicButtonUI(false);
+      if (!keepPauseFlag) userPausedMusic = true;
+    }
+
+    function toggleMusic() {
+      if (isPlaying) {
+        stopAmbientMusic(false);
+      } else {
+        userPausedMusic = false;
+        startAmbientMusic(false);
+      }
+    }
+
+    function tryAutoStartOnFirstTap(event) {
+      if (firstTapStarted || userPausedMusic || isPlaying) return;
+      if (event && event.target && (event.target.closest("#musicToggleBtn") || event.target.closest("#installBackdrop"))) return;
+      startAmbientMusic(true);
+    }
+
+    function sanitizeDeck(raw) {
+      if (!raw || typeof raw !== "object" || !Array.isArray(raw.cards)) return null;
+      return {
+        title: String(raw.title || "My Revision Deck").trim().slice(0, MAX_TITLE_LEN) || "My Revision Deck",
+        cards: raw.cards.slice(0, 200).map((c) => ({
+          q: String((c && c.q) || "").trim().slice(0, MAX_Q_LEN),
+          a: String((c && c.a) || "").trim().slice(0, MAX_A_LEN),
+          n: String((c && c.n) || "").trim().slice(0, MAX_N_LEN)
+        })).filter((c) => c.q && c.a)
+      };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      renderCards();
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = sanitizeDeck(JSON.parse(raw));
+          if (parsed) {
+            state = parsed;
+            return;
+          }
+        }
+      } catch {}
+      state = {
+        title: "Sample Revision",
+        cards: [
+          { q: "What is the capital of India?", a: "New Delhi", n: "General Knowledge" },
+          { q: "Which gas do plants absorb for photosynthesis?", a: "Carbon dioxide (CO2)", n: "Science" }
+        ]
+      };
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tabCreate").classList.toggle("active", tab === "create");
+      document.getElementById("tabQuiz").classList.toggle("active", tab === "quiz");
+      document.getElementById("viewCreate").classList.toggle("hidden", tab !== "create");
+      document.getElementById("viewQuiz").classList.toggle("hidden", tab !== "quiz");
+      if (tab === "quiz") startShuffleQuiz();
+    }
+
+    function addOrUpdateCard() {
+      const q = document.getElementById("qInput").value.trim();
+      const a = document.getElementById("aInput").value.trim();
+      const n = document.getElementById("nInput").value.trim();
+      state.title = document.getElementById("deckTitle").value.trim().slice(0, MAX_TITLE_LEN) || "My Revision Deck";
+
+      if (!q || !a) {
+        showToast("Please enter both question and answer");
+        return;
+      }
+      if (editIndex >= 0) {
+        state.cards[editIndex] = { q, a, n };
+        editIndex = -1;
+        showToast("Card updated");
+      } else {
+        state.cards.push({ q, a, n });
+        showToast("Card added");
+      }
+      document.getElementById("qInput").value = "";
+      document.getElementById("aInput").value = "";
+      document.getElementById("nInput").value = "";
+      document.getElementById("saveCardBtn").textContent = "Add Card";
+      document.getElementById("cancelEditBtn").style.display = "none";
+      saveState();
+    }
+
+    function editCard(idx) {
+      const c = state.cards[idx];
+      if (!c) return;
+      editIndex = idx;
+      document.getElementById("qInput").value = c.q;
+      document.getElementById("aInput").value = c.a;
+      document.getElementById("nInput").value = c.n || "";
+      document.getElementById("saveCardBtn").textContent = "Save Edit";
+      document.getElementById("cancelEditBtn").style.display = "flex";
+    }
+
+    function cancelEdit() {
+      editIndex = -1;
+      document.getElementById("qInput").value = "";
+      document.getElementById("aInput").value = "";
+      document.getElementById("nInput").value = "";
+      document.getElementById("saveCardBtn").textContent = "Add Card";
+      document.getElementById("cancelEditBtn").style.display = "none";
+    }
+
+    function deleteCard(idx) {
+      state.cards.splice(idx, 1);
+      if (editIndex === idx) cancelEdit();
+      saveState();
+      showToast("Card deleted");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function renderCards() {
+      document.getElementById("deckTitle").value = state.title;
+      const list = document.getElementById("cardList");
+      if (!state.cards.length) {
+        list.innerHTML = `<div class="card-item"><div class="card-a">No cards yet. Add a question and answer above.</div></div>`;
+        return;
+      }
+      list.innerHTML = state.cards.map((c, i) => `
+        <div class="card-item">
+          <div class="card-q">${i + 1}. ${escapeHtml(c.q)}</div>
+          <div class="card-a">${escapeHtml(c.a)}</div>
+          ${c.n ? `<div class="card-n">Note: ${escapeHtml(c.n)}</div>` : ""}
+          <div class="card-actions">
+            <button type="button" class="mini-btn" onclick="editCard(${i})">Edit</button>
+            <button type="button" class="mini-btn" onclick="deleteCard(${i})">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function fisherYates(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startShuffleQuiz() {
+      if (!state.cards.length) {
+        document.getElementById("quizMeta").textContent = "0 / 0 • Score: 0";
+        document.getElementById("quizQ").textContent = "Add at least one card to start.";
+        document.getElementById("quizA").classList.add("hidden");
+        document.getElementById("quizN").classList.add("hidden");
+        document.getElementById("gradeRow").classList.add("hidden");
+        document.getElementById("revealBtn").classList.add("hidden");
+        return;
+      }
+      quizQueue = fisherYates(state.cards);
+      quizScore = 0;
+      quizTotal = quizQueue.length;
+      renderQuizCard();
+    }
+
+    function renderQuizCard() {
+      if (!quizQueue.length) {
+        document.getElementById("quizMeta").textContent = `Completed • Score: ${quizScore} / ${quizTotal}`;
+        document.getElementById("quizQ").textContent = "Round complete! Tap Reshuffle Deck to play again.";
+        document.getElementById("quizA").classList.add("hidden");
+        document.getElementById("quizN").classList.add("hidden");
+        document.getElementById("gradeRow").classList.add("hidden");
+        document.getElementById("revealBtn").classList.add("hidden");
+        return;
+      }
+      const item = quizQueue[0];
+      document.getElementById("quizMeta").textContent = `${state.title} • Left: ${quizQueue.length} • Score: ${quizScore}`;
+      document.getElementById("quizQ").textContent = item.q;
+      document.getElementById("quizA").textContent = item.a;
+      document.getElementById("quizN").textContent = item.n ? `Note: ${item.n}` : "";
+      document.getElementById("quizA").classList.add("hidden");
+      document.getElementById("quizN").classList.add("hidden");
+      document.getElementById("gradeRow").classList.add("hidden");
+      document.getElementById("revealBtn").classList.remove("hidden");
+    }
+
+    function revealAnswer() {
+      document.getElementById("quizA").classList.remove("hidden");
+      if (document.getElementById("quizN").textContent) {
+        document.getElementById("quizN").classList.remove("hidden");
+      }
+      document.getElementById("gradeRow").classList.remove("hidden");
+      document.getElementById("revealBtn").classList.add("hidden");
+    }
+
+    function gradeCard(gotIt) {
+      const current = quizQueue.shift();
+      if (gotIt) {
+        quizScore++;
+      } else if (current) {
+        const insertAt = Math.min(quizQueue.length, 2);
+        quizQueue.splice(insertAt, 0, current);
+      }
+      renderQuizCard();
+    }
+
+    function pushBackGuardState() {
+      if (guardStatePushed) return;
+      try {
+        history.pushState({ flashGuard: true }, "", window.location.href);
+        guardStatePushed = true;
+      } catch {}
+    }
+
+    window.addEventListener("popstate", () => {
+      if (ignoringPopstate) {
+        ignoringPopstate = false;
+        return;
+      }
+      const now = Date.now();
+      if (now - lastBackPressTime <= 2000) {
+        lastBackPressTime = 0;
+        guardStatePushed = false;
+        ignoringPopstate = true;
+        history.back();
+        return;
+      }
+      lastBackPressTime = now;
+      guardStatePushed = false;
+      pushBackGuardState();
+      showToast("Press back again to exit");
+    });
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const starLink = document.querySelector(".github-star-link");
+      if (starLink) starLink.href = GITHUB_REPO_URL;
+
+      loadState();
+      renderCards();
+      pushBackGuardState();
+
+      if (!(await isAlreadyInstalled())) {
+        openInstallPopupOnce();
+      }
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+    });
+
+    document.addEventListener("pointerdown", tryAutoStartOnFirstTap, { passive: true });
+    document.addEventListener("touchstart", tryAutoStartOnFirstTap, { passive: true });
+    document.addEventListener("click", tryAutoStartOnFirstTap, { passive: true });
+  </script>
+</body>
+</html>
