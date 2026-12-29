@@ -370,22 +370,24 @@
       text-align: center;
     }
     .install-logo-box {
-      width: 96px;
-      height: 96px;
+      width: 104px;
+      height: 104px;
       margin: 0 auto 14px;
-      border-radius: 24px;
-      corner-shape: squircle;
+      border-radius: 0;
       border: 1px solid rgba(224, 242, 254, 0.62);
-      background: radial-gradient(circle at 25% 15%, rgba(255, 255, 255, 0.34), rgba(56, 189, 248, 0.25) 55%, rgba(15, 23, 42, 0.85) 100%);
+      background: rgba(15, 23, 42, 0.85);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 8px;
-      gap: 4px;
+      overflow: hidden;
     }
-    .install-logo-img { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; }
-    .install-logo-text { font-size: 9px; font-weight: 700; color: #e0f2fe; line-height: 1.15; text-transform: uppercase; }
+    .install-logo-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+      object-fit: contain;
+      display: block;
+    }
     .install-title { font-size: 19px; font-weight: 700; color: #f8fafc; margin-bottom: 6px; }
     .install-desc { font-size: 12.5px; color: #bae6fd; line-height: 1.5; margin-bottom: 16px; }
     .install-actions { display: grid; grid-template-columns: 1fr 1.2fr; gap: 10px; }
@@ -398,7 +400,6 @@
     <div class="install-modal glass-raised" onclick="event.stopPropagation()">
       <div class="install-logo-box" aria-label="Flash Card Wall">
         <img class="install-logo-img" src="./icon.png" alt="Flash Card Wall logo" onerror="this.style.display='none'" />
-        <div class="install-logo-text">Flash Card Wall</div>
       </div>
       <div class="install-title">Install App</div>
       <p class="install-desc" id="installDesc">
@@ -492,7 +493,7 @@
   <script>
     const GITHUB_REPO_URL = "https://github.com/Dev-afk235/Flash-Card-";
     const STORAGE_KEY = "gk_dev_flashcard_wall_v1";
-    const INSTALL_POPUP_SHOWN_KEY = "gk_dev_flashcard_install_popup_shown_v1";
+    const INSTALL_POPUP_SESSION_KEY = "gk_dev_flashcard_install_popup_session_v1";
     const MAX_TITLE_LEN = 60;
     const MAX_Q_LEN = 220;
     const MAX_A_LEN = 400;
@@ -517,12 +518,12 @@
       return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
     }
 
-    function hasShownInstallPopupOnce() {
-      try { return localStorage.getItem(INSTALL_POPUP_SHOWN_KEY) === "1"; } catch { return false; }
+    function hasShownInstallPopupThisSession() {
+      try { return sessionStorage.getItem(INSTALL_POPUP_SESSION_KEY) === "1"; } catch { return false; }
     }
 
-    function markInstallPopupShown() {
-      try { localStorage.setItem(INSTALL_POPUP_SHOWN_KEY, "1"); } catch {}
+    function markInstallPopupShownThisSession() {
+      try { sessionStorage.setItem(INSTALL_POPUP_SESSION_KEY, "1"); } catch {}
     }
 
     async function isAlreadyInstalled() {
@@ -536,9 +537,9 @@
       return false;
     }
 
-    function openInstallPopupOnce() {
-      if (isStandaloneApp() || hasShownInstallPopupOnce()) return;
-      markInstallPopupShown();
+    function openInstallPopupOncePerSession() {
+      if (isStandaloneApp() || hasShownInstallPopupThisSession()) return;
+      markInstallPopupShownThisSession();
 
       const backdrop = document.getElementById("installBackdrop");
       const desc = document.getElementById("installDesc");
@@ -589,12 +590,12 @@
       e.preventDefault();
       deferredInstallPrompt = e;
       if (await isAlreadyInstalled()) return;
-      openInstallPopupOnce();
+      openInstallPopupOncePerSession();
     });
 
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
-      markInstallPopupShown();
+      markInstallPopupShownThisSession();
       dismissInstallPopup(false);
       showToast("Installed");
     });
@@ -606,12 +607,14 @@
       setTimeout(() => t.classList.remove("show"), 2300);
     }
 
-    // Endless Ambient Music Loop (Pause to break out of loop)
+    // 10-Minute Endless Ambient Music Loop (Pause to break out of loop)
+    const LOOP_DURATION_MS = 600000;
     let audioCtx = null;
     let isPlaying = false;
     let userPausedMusic = false;
     let firstTapStarted = false;
     let noteTimer = null;
+    let loopResetTimer = null;
     let stepIndex = 0;
     const SCALE = [220.00, 261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33];
 
@@ -658,11 +661,17 @@
         playNote(SCALE[idx], 0.9, 0.07);
         stepIndex++;
       }, 620);
+
+      loopResetTimer = setInterval(() => {
+        if (!isPlaying) return;
+        stepIndex = 0;
+      }, LOOP_DURATION_MS);
     }
 
     function stopAmbientMusic(keepPauseFlag = false) {
       isPlaying = false;
       clearInterval(noteTimer);
+      clearInterval(loopResetTimer);
       setMusicButtonUI(false);
       if (!keepPauseFlag) userPausedMusic = true;
     }
@@ -908,7 +917,7 @@
       pushBackGuardState();
 
       if (!(await isAlreadyInstalled())) {
-        openInstallPopupOnce();
+        openInstallPopupOncePerSession();
       }
 
       if ("serviceWorker" in navigator) {
