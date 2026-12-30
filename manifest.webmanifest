@@ -1,6 +1,5 @@
 {
-  "_ai_generated": "AI-generated code (no manual coding or review by uploader).",
-  "_legal_disclaimer": "Provided \"as is\" without warranty; use at your own risk. Uploader and AI are not liable for misuse or data loss.",
+  "id": "./",
   "name": "Flash Card Wall Studio",
   "short_name": "Flash Cards",
   "description": "AI-generated offline-first flashcard wall and Fisher-Yates shuffle quiz. Provided as-is without warranty; use at your own risk.",
@@ -16,6 +15,18 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Cards & Notes",
+      "short_name": "Cards",
+      "url": "./?tab=create"
+    },
+    {
+      "name": "Shuffle Quiz",
+      "short_name": "Quiz",
+      "url": "./?tab=quiz"
     }
   ]
 }
