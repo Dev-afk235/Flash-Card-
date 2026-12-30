@@ -348,38 +348,44 @@
     }
     .toast.show { opacity: 1; }
 
+    /* Screenshot-matched Install App Modal */
     .install-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.62);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(2, 6, 23, 0.68);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 20px;
       z-index: 300;
     }
     .install-modal {
       width: 100%;
-      max-width: 370px;
-      padding: 24px 20px;
-      border-radius: 28px;
+      max-width: 360px;
+      padding: 28px 22px 24px;
+      border-radius: 26px;
       corner-shape: squircle;
-      border: 1px solid rgba(224, 242, 254, 0.52);
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      background:
+        radial-gradient(140% 90% at 50% 0%, rgba(125, 211, 252, 0.24), rgba(15, 23, 42, 0.92) 72%);
+      box-shadow:
+        0 28px 64px rgba(2, 6, 23, 0.8),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
       text-align: center;
     }
     .install-logo-box {
-      width: 104px;
-      height: 104px;
-      margin: 0 auto 14px;
-      border-radius: 0;
-      border: 1px solid rgba(224, 242, 254, 0.62);
-      background: rgba(15, 23, 42, 0.85);
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(186, 230, 253, 0.35);
+      background: rgba(15, 23, 42, 0.9);
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
     }
     .install-logo-img {
       width: 100%;
@@ -388,26 +394,64 @@
       object-fit: contain;
       display: block;
     }
-    .install-title { font-size: 19px; font-weight: 700; color: #f8fafc; margin-bottom: 6px; }
-    .install-desc { font-size: 12.5px; color: #bae6fd; line-height: 1.5; margin-bottom: 16px; }
-    .install-actions { display: grid; grid-template-columns: 1fr 1.2fr; gap: 10px; }
+    .install-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 10px;
+      letter-spacing: -0.2px;
+    }
+    .install-desc {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+    .install-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .install-cancel-btn {
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.85);
+      color: #e2e8f0;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .install-got-btn {
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(186, 230, 253, 0.55);
+      background: linear-gradient(180deg, #38bdf8 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 8px 22px rgba(29, 78, 216, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
   </style>
 </head>
 <body>
   <div id="toast" class="toast"></div>
 
   <div id="installBackdrop" class="install-backdrop hidden" onclick="onInstallBackdropClick(event)">
-    <div class="install-modal glass-raised" onclick="event.stopPropagation()">
-      <div class="install-logo-box" aria-label="Flash Card Wall">
-        <img class="install-logo-img" src="./icon.png" alt="Flash Card Wall logo" onerror="this.style.display='none'" />
+    <div class="install-modal" onclick="event.stopPropagation()">
+      <div class="install-logo-box" aria-label="GK Dev Kumar Multipurpose">
+        <img class="install-logo-img" src="./icon.png" alt="GK Dev Kumar Multipurpose icon" onerror="this.style.display='none'" />
       </div>
       <div class="install-title">Install App</div>
       <p class="install-desc" id="installDesc">
-        Install this app from your browser to use it offline anytime with ambient music.
+        Open browser menu (⋮) → Install app / Add to Home Screen for offline use.
       </p>
       <div class="install-actions">
-        <button type="button" class="btn btn-secondary" onclick="dismissInstallPopup(true)">Cancel</button>
-        <button type="button" class="btn btn-primary" id="installConfirmBtn" onclick="triggerInstallApp()">Install</button>
+        <button type="button" class="install-cancel-btn" onclick="dismissInstallPopup(true)">Cancel</button>
+        <button type="button" class="install-got-btn" id="installConfirmBtn" onclick="handleGotItInstallAndShortcuts()">Got it</button>
       </div>
     </div>
   </div>
@@ -494,6 +538,7 @@
     const GITHUB_REPO_URL = "https://github.com/Dev-afk235/Flash-Card-";
     const STORAGE_KEY = "gk_dev_flashcard_wall_v1";
     const INSTALL_POPUP_SESSION_KEY = "gk_dev_flashcard_install_popup_session_v1";
+    const SHORTCUTS_META_KEY = "gk_dev_flashcard_shortcuts_v1";
     const MAX_TITLE_LEN = 60;
     const MAX_Q_LEN = 220;
     const MAX_A_LEN = 400;
@@ -537,23 +582,39 @@
       return false;
     }
 
+    function buildShortcutUrls() {
+      const base = new URL("./", window.location.href);
+      return {
+        cards: `${base.href}?tab=create`,
+        quiz: `${base.href}?tab=quiz`
+      };
+    }
+
+    function prepareShortcutsBundle() {
+      const urls = buildShortcutUrls();
+      const bundle = {
+        app: "Flash Card Wall",
+        createdAt: Date.now(),
+        shortcuts: [
+          { name: "Cards & Notes", url: urls.cards },
+          { name: "Shuffle Quiz", url: urls.quiz }
+        ]
+      };
+      try { localStorage.setItem(SHORTCUTS_META_KEY, JSON.stringify(bundle)); } catch {}
+      return urls;
+    }
+
     function openInstallPopupOncePerSession() {
       if (isStandaloneApp() || hasShownInstallPopupThisSession()) return;
       markInstallPopupShownThisSession();
 
       const backdrop = document.getElementById("installBackdrop");
       const desc = document.getElementById("installDesc");
-      const btn = document.getElementById("installConfirmBtn");
 
-      if (deferredInstallPrompt) {
-        desc.textContent = "Tap Install to add Flash Card Wall for offline revision.";
-        btn.textContent = "Install";
-      } else if (isIOSDevice()) {
-        desc.textContent = "On iPhone/iPad: tap Share (↑) → Add to Home Screen.";
-        btn.textContent = "Got it";
+      if (isIOSDevice()) {
+        desc.textContent = "Tap Share (↑) → Add to Home Screen for offline use & shortcuts.";
       } else {
-        desc.textContent = "Open browser menu (⋮) → Install app / Add to Home Screen.";
-        btn.textContent = "Got it";
+        desc.textContent = "Open browser menu (⋮) → Install app / Add to Home Screen for offline use.";
       }
       backdrop.classList.remove("hidden");
     }
@@ -569,20 +630,32 @@
       if (event.target === event.currentTarget) dismissInstallPopup(true);
     }
 
-    async function triggerInstallApp() {
-      if (!deferredInstallPrompt) {
-        dismissInstallPopup(true);
-        showToast(isIOSDevice() ? "Share (↑) → Add to Home Screen" : "Menu (⋮) → Install app");
-        return;
-      }
+    async function handleGotItInstallAndShortcuts() {
+      prepareShortcutsBundle();
       const promptEvent = deferredInstallPrompt;
       deferredInstallPrompt = null;
       dismissInstallPopup(false);
-      promptEvent.prompt();
-      const choice = await promptEvent.userChoice;
-      if (choice && choice.outcome === "accepted") {
-        showToast("App installed for offline use");
+
+      if (promptEvent) {
+        try {
+          promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
+          if (choice && choice.outcome === "accepted") {
+            showToast("App installed & shortcuts ready");
+          } else {
+            showToast("Shortcuts saved • Use browser menu to install");
+          }
+        } catch {
+          showToast("Shortcuts saved • Use browser menu to install");
+        }
+      } else {
+        showToast(
+          isIOSDevice()
+            ? "Shortcuts ready • Share (↑) → Add to Home Screen"
+            : "Shortcuts ready • Menu (⋮) → Install app"
+        );
       }
+
       if (!userPausedMusic && !isPlaying) startAmbientMusic(true);
     }
 
@@ -596,15 +669,16 @@
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
       markInstallPopupShownThisSession();
+      prepareShortcutsBundle();
       dismissInstallPopup(false);
-      showToast("Installed");
+      showToast("Installed & shortcuts ready");
     });
 
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2300);
+      setTimeout(() => t.classList.remove("show"), 2600);
     }
 
     // 10-Minute Endless Ambient Music Loop (Pause to break out of loop)
@@ -915,6 +989,12 @@
       loadState();
       renderCards();
       pushBackGuardState();
+
+      const params = new URLSearchParams(window.location.search);
+      const initialTab = params.get("tab");
+      if (initialTab === "quiz" || initialTab === "create") {
+        switchTab(initialTab);
+      }
 
       if (!(await isAlreadyInstalled())) {
         openInstallPopupOncePerSession();
