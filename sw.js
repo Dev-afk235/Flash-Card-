@@ -4,7 +4,7 @@
  * Uploader and AI are not liable for misuse, cache issues, or data loss.
  */
 
-const CACHE_NAME = "gk-dev-flashcard-wall-v6";
+const CACHE_NAME = "gk-dev-flashcard-wall-v7";
 const CORE_ASSETS = [
   "./",
   "./index.html",
